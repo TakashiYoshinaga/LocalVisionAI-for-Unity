@@ -14,7 +14,7 @@ Android端末のカメラ画像をGemmaで解析する、**完全オフライン
 |---|---|
 | 主な機能 | カメラ画像の説明、対象を指定した文字・数値の抽出、テキストでの一問一答 |
 | 動作端末 | Android ARM64（最小APIレベル29） |
-| Unity | 6000.3.7f1 / IL2CPP |
+| Unity | 6000.6.12f1 / IL2CPP |
 | Editor実行 | macOS / Windows |
 | モデル | Gemma 4 E2B（約2.6GB、別途ダウンロード） |
 | 必要な空き容量 | 6〜8GB程度 |
@@ -171,7 +171,7 @@ SimpleMobileApp/Assets/Scripts/  WebCamTexture版のカメラ・UI処理
 | R3 | 1.3.1 | イベント通知と状態管理 |
 | ObservableCollections | 3.3.4 | R3対応コレクション |
 | UniTask | Git URL | 非同期処理 |
-| AR Foundation / ARCore | 6.3.5 | `ARFoundationApp`のみ |
+| AR Foundation / ARCore | 6.6.2 | `ARFoundationApp`のみ |
 
 導入方法は[R3とUniTaskのインストール手順](Documents/ExternalTools/R3_UniTask_Installation.md)を参照してください。LiteRT-LMのAndroidライブラリはGradle依存として自動追加されます。
 

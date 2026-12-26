@@ -14,7 +14,7 @@ A **fully offline** Unity sample that analyzes Android camera images with Gemma.
 |---|---|
 | Main features | Camera-image description, targeted text and number extraction, text-only Q&A |
 | Build target | Android ARM64 (minimum API level 29) |
-| Unity | 6000.3.7f1 / IL2CPP |
+| Unity | 6000.6.12f1 / IL2CPP |
 | Editor support | macOS / Windows |
 | Model | Gemma 4 E2B (about 2.6 GB, downloaded separately) |
 | Free storage needed | Roughly 6–8 GB |
@@ -171,7 +171,7 @@ Camera-specific code stays in each sample project; model management and inferenc
 | R3 | 1.3.1 | Event notifications and state management |
 | ObservableCollections | 3.3.4 | R3-aware collections |
 | UniTask | Git URL | Asynchronous operations |
-| AR Foundation / ARCore | 6.3.5 | `ARFoundationApp` only |
+| AR Foundation / ARCore | 6.6.2 | `ARFoundationApp` only |
 
 See the [R3 and UniTask installation guide](Documents/ExternalTools/R3_UniTask_Installation.md). The LiteRT-LM Android library is added automatically as a Gradle dependency.
 
