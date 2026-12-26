@@ -5,6 +5,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -42,6 +43,14 @@ namespace LiteRtLmUnity
         private const long MaxPartBytes = 1024L * 1024L * 1024L;
 
         private const int CopyBufferSize = 1024 * 1024;
+
+        /// <summary>
+        /// Names this class gives the files it generates, for any model. The first
+        /// group is the model they were made from.
+        /// </summary>
+        private static readonly Regex GeneratedFileName = new(
+            @"^(.+\.litertlm)\.(part\d{3}|sha256)(\.meta)?$",
+            RegexOptions.IgnoreCase);
 
         private const string KotlinPluginPath =
             BundledModelPaths.KotlinPluginAssetPath;
@@ -116,6 +125,7 @@ namespace LiteRtLmUnity
             int partCount = (int)((masterFile.Length + MaxPartBytes - 1) / MaxPartBytes);
 
             Directory.CreateDirectory(StreamingModelsDirectory);
+            DeleteOtherModelsParts();
 
             if (PartsAreUpToDate(hash, masterFile.Length, partCount))
             {
@@ -182,6 +192,41 @@ namespace LiteRtLmUnity
             }
 
             return total == size;
+        }
+
+        /// <summary>
+        /// Everything in this folder is packaged, so parts left behind by a model
+        /// that <see cref="BundledModelPaths.FileName"/> used to name would add
+        /// gigabytes to the APK without ever being read. Only files this class
+        /// generates are deleted; the master models are never touched.
+        /// </summary>
+        private static void DeleteOtherModelsParts()
+        {
+            int deleted = 0;
+
+            foreach (string path in Directory.GetFiles(StreamingModelsDirectory))
+            {
+                Match match = GeneratedFileName.Match(Path.GetFileName(path));
+
+                if (!match.Success || match.Groups[1].Value.Equals(
+                        ModelFileName, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                File.Delete(path);
+                deleted++;
+            }
+
+            if (deleted == 0)
+            {
+                return;
+            }
+
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            Debug.Log(
+                $"Local Vision AI: deleted {deleted} file(s) left in " +
+                $"{StreamingModelsDirectory} by another model.");
         }
 
         private static void DeleteExistingParts()

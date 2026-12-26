@@ -71,7 +71,6 @@ SimpleMobileApp/LocalModels/gemma-4-E2B-it.litertlm
 | CPUへの切り替え | 不可。CPU用の言語モデルを含まないため、対応するGPUが必要 |
 
 - **2026年12月17日以降の版をダウンロードしてください。** それより古いファイルはテキスト専用で、画像を渡すと`TF_LITE_VISION_ENCODER not found`で失敗します。
-- すでに別のモデルでビルドしている場合は、ビルド前に`Assets/StreamingAssets/Models/`の中身を削除してください。前のモデルの分割ファイルが残り、両方がAPKに含まれてしまいます。
 - 動作を確認したのは、`SimpleMobileApp`をPixel 7とmacOSのEditorで動かした場合だけです。
 
 </details>
