@@ -59,8 +59,22 @@ SimpleMobileApp/LocalModels/gemma-4-E2B-it.litertlm
 
 `.litertlm` files are excluded from Git. To use another model such as E4B, also update `FileName` in `Packages/LiteRtLmUnity/Runtime/BundledModelPaths.cs`.
 
-> **`gemma-4-E2B-it-gpu.litertlm` does not support image input.**
-> It is text-only and fails with `TF_LITE_VISION_ENCODER not found` when given an image.
+<details>
+<summary>Optional: use the GPU-only model to save memory</summary>
+
+The standard `gemma-4-E2B-it.litertlm` is recommended. `gemma-4-E2B-it-gpu.litertlm` from the same page also accepts images and may help when memory is tight. To use it, place it in `LocalModels/` and change `FileName` as described above.
+
+| | Compared with the standard model |
+|---|---|
+| Memory | Peaked at about 2.9 GB instead of 3.5 GB on a Pixel 7 |
+| Speed | About the same for image analysis on a Pixel 7 |
+| CPU fallback | Not available. The file has no CPU version of the language model, so it needs a supported GPU |
+
+- **Download the version from December 17, 2026 or later.** Older copies are text-only and fail with `TF_LITE_VISION_ENCODER not found` when given an image.
+- If you have already built with another model, delete the contents of `Assets/StreamingAssets/Models/` before building. The previous model's parts stay there and would be packed into the APK as well.
+- It has been tested only on a Pixel 7 and in the macOS Editor, both with `SimpleMobileApp`.
+
+</details>
 
 <details>
 <summary>Check whether a model supports image input</summary>

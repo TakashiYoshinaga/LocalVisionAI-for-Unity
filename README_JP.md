@@ -59,8 +59,22 @@ SimpleMobileApp/LocalModels/gemma-4-E2B-it.litertlm
 
 `.litertlm`ファイルはGit管理外です。E4Bなど別のモデルを使う場合は、`Packages/LiteRtLmUnity/Runtime/BundledModelPaths.cs`の`FileName`も変更してください。
 
-> **`gemma-4-E2B-it-gpu.litertlm`は画像入力に使えません。**
-> このファイルはテキスト専用で、画像を渡すと`TF_LITE_VISION_ENCODER not found`で失敗します。
+<details>
+<summary>任意：メモリを節約できるGPU専用モデルを使う</summary>
+
+通常は標準版の`gemma-4-E2B-it.litertlm`を推奨します。同じページで配布されている`gemma-4-E2B-it-gpu.litertlm`も画像入力に対応しており、メモリに余裕がない場合の選択肢になります。使う場合は`LocalModels/`に配置し、上記のとおり`FileName`を変更してください。
+
+| | 標準版との違い |
+|---|---|
+| メモリ | Pixel 7での最大使用量は約2.9GB（標準版は約3.5GB） |
+| 速度 | Pixel 7での画像解析はほぼ同じ |
+| CPUへの切り替え | 不可。CPU用の言語モデルを含まないため、対応するGPUが必要 |
+
+- **2026年12月17日以降の版をダウンロードしてください。** それより古いファイルはテキスト専用で、画像を渡すと`TF_LITE_VISION_ENCODER not found`で失敗します。
+- すでに別のモデルでビルドしている場合は、ビルド前に`Assets/StreamingAssets/Models/`の中身を削除してください。前のモデルの分割ファイルが残り、両方がAPKに含まれてしまいます。
+- 動作を確認したのは、`SimpleMobileApp`をPixel 7とmacOSのEditorで動かした場合だけです。
+
+</details>
 
 <details>
 <summary>モデルが画像入力に対応しているか確認する</summary>
