@@ -99,7 +99,7 @@ LC_ALL=C grep -a -o -E "tf_lite_[a-z_]+" <モデル> | sort -u
 | Prefer Gpu | Metal / Direct3D 12を使用。失敗時はCPUへフォールバック |
 | Test Image | カメラ画像の代わりに推論へ渡す画像 |
 
-初回のみネイティブライブラリ（macOS約140MB、Windows約200MB）を取得します。モデルはEditorセッション中保持され、初回に生成される約2GBの一時キャッシュによって次回以降の読み込みが短縮されます。
+初回のみネイティブライブラリ（macOS約50MB、Windows約180MB）を取得します。モデルはEditorセッション中保持され、初回に生成される約2GBの一時キャッシュによって次回以降の読み込みが短縮されます。
 
 <details>
 <summary>Editor実行時の制限</summary>

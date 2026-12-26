@@ -9,6 +9,14 @@ using System.Text;
 
 namespace LiteRtLmUnity
 {
+    /// <summary>A LiteRT-LM C API call that did not succeed.</summary>
+    internal sealed class LiteRtLmException : Exception
+    {
+        public LiteRtLmException(string message) : base(message)
+        {
+        }
+    }
+
     /// <summary>
     /// The subset of the LiteRT-LM C API that the in-Editor backend needs.
     /// </summary>
@@ -23,10 +31,11 @@ namespace LiteRtLmUnity
     /// on-screen message.
     /// </para>
     /// <para>
-    /// The two libraries are built from different releases — see
-    /// <see cref="LiteRtLmUnity.EditorNativeLibrarySetup"/> for why — but every
-    /// entry point below has the same signature in both, so one set of
-    /// declarations covers them.
+    /// The declarations follow C API 1.x, which LiteRT-LM introduced in v0.19.0:
+    /// every function that can fail returns a status code, and results come back
+    /// through a trailing out parameter. Older libraries export the same names
+    /// with different signatures, so a library installed before that release has
+    /// to be installed again.
     /// </para>
     /// <para>
     /// Strings cross the boundary as explicitly UTF-8 encoded bytes rather than
@@ -42,6 +51,9 @@ namespace LiteRtLmUnity
         private const string Library = "CLiteRTLM_mac";
 #endif
 
+        /// <summary>Matches <c>kLiteRtLmStatusOk</c> in <c>c/error_reporter.h</c>.</summary>
+        public const int StatusOk = 0;
+
         /// <summary>Matches <c>LiteRtLmSamplerType</c> in <c>c/engine.h</c>.</summary>
         public const int SamplerTypeTopK = 1;
 
@@ -50,28 +62,29 @@ namespace LiteRtLmUnity
 
         // --- Logging ----------------------------------------------------------
 
-        // The error reporter in c/error_reporter.h is deliberately absent: the
-        // published macOS library does not export it. A failing call returns null
-        // and the library writes the reason to stderr, which is where the Console
-        // and the Editor log pick it up.
-
         [DllImport(Library, EntryPoint = "litert_lm_set_min_log_level")]
-        public static extern void SetMinLogLevel(int severity);
+        public static extern int SetMinLogLevel(int severity);
+
+        // --- Errors -----------------------------------------------------------
+
+        [DllImport(Library, EntryPoint = "litert_lm_get_last_error_message")]
+        private static extern IntPtr GetLastErrorMessageNative();
 
         // --- Engine settings --------------------------------------------------
 
         [DllImport(Library, EntryPoint = "litert_lm_engine_settings_create")]
-        private static extern IntPtr EngineSettingsCreateNative(
+        private static extern int EngineSettingsCreateNative(
             byte[] modelPath,
             byte[] backend,
             byte[] visionBackend,
-            byte[] audioBackend);
+            byte[] audioBackend,
+            out IntPtr result);
 
         [DllImport(Library, EntryPoint = "litert_lm_engine_settings_set_max_num_images")]
-        public static extern void EngineSettingsSetMaxNumImages(IntPtr settings, int maxNumImages);
+        public static extern int EngineSettingsSetMaxNumImages(IntPtr settings, int maxNumImages);
 
         [DllImport(Library, EntryPoint = "litert_lm_engine_settings_set_cache_dir")]
-        private static extern void EngineSettingsSetCacheDirNative(IntPtr settings, byte[] cacheDir);
+        private static extern int EngineSettingsSetCacheDirNative(IntPtr settings, byte[] cacheDir);
 
         [DllImport(Library, EntryPoint = "litert_lm_engine_settings_delete")]
         public static extern void EngineSettingsDelete(IntPtr settings);
@@ -79,7 +92,7 @@ namespace LiteRtLmUnity
         // --- Engine -----------------------------------------------------------
 
         [DllImport(Library, EntryPoint = "litert_lm_engine_create")]
-        public static extern IntPtr EngineCreate(IntPtr settings);
+        public static extern int EngineCreate(IntPtr settings, out IntPtr result);
 
         [DllImport(Library, EntryPoint = "litert_lm_engine_delete")]
         public static extern void EngineDelete(IntPtr engine);
@@ -87,19 +100,19 @@ namespace LiteRtLmUnity
         // --- Sampler ----------------------------------------------------------
 
         [DllImport(Library, EntryPoint = "litert_lm_sampler_params_create")]
-        public static extern IntPtr SamplerParamsCreate(int samplerType);
+        public static extern int SamplerParamsCreate(int samplerType, out IntPtr result);
 
         [DllImport(Library, EntryPoint = "litert_lm_sampler_params_set_top_k")]
-        public static extern void SamplerParamsSetTopK(IntPtr parameters, int topK);
+        public static extern int SamplerParamsSetTopK(IntPtr parameters, int topK);
 
         [DllImport(Library, EntryPoint = "litert_lm_sampler_params_set_top_p")]
-        public static extern void SamplerParamsSetTopP(IntPtr parameters, float topP);
+        public static extern int SamplerParamsSetTopP(IntPtr parameters, float topP);
 
         [DllImport(Library, EntryPoint = "litert_lm_sampler_params_set_temperature")]
-        public static extern void SamplerParamsSetTemperature(IntPtr parameters, float temperature);
+        public static extern int SamplerParamsSetTemperature(IntPtr parameters, float temperature);
 
         [DllImport(Library, EntryPoint = "litert_lm_sampler_params_set_seed")]
-        public static extern void SamplerParamsSetSeed(IntPtr parameters, int seed);
+        public static extern int SamplerParamsSetSeed(IntPtr parameters, int seed);
 
         [DllImport(Library, EntryPoint = "litert_lm_sampler_params_delete")]
         public static extern void SamplerParamsDelete(IntPtr parameters);
@@ -107,13 +120,13 @@ namespace LiteRtLmUnity
         // --- Session config ---------------------------------------------------
 
         [DllImport(Library, EntryPoint = "litert_lm_session_config_create")]
-        public static extern IntPtr SessionConfigCreate();
+        public static extern int SessionConfigCreate(out IntPtr result);
 
         [DllImport(Library, EntryPoint = "litert_lm_session_config_set_sampler_params")]
-        public static extern void SessionConfigSetSamplerParams(IntPtr config, IntPtr samplerParams);
+        public static extern int SessionConfigSetSamplerParams(IntPtr config, IntPtr samplerParams);
 
         [DllImport(Library, EntryPoint = "litert_lm_session_config_set_max_output_tokens")]
-        public static extern void SessionConfigSetMaxOutputTokens(IntPtr config, int maxOutputTokens);
+        public static extern int SessionConfigSetMaxOutputTokens(IntPtr config, int maxOutputTokens);
 
         [DllImport(Library, EntryPoint = "litert_lm_session_config_delete")]
         public static extern void SessionConfigDelete(IntPtr config);
@@ -121,15 +134,15 @@ namespace LiteRtLmUnity
         // --- Thinking config --------------------------------------------------
 
         [DllImport(Library, EntryPoint = "litert_lm_thinking_config_create")]
-        public static extern IntPtr ThinkingConfigCreate();
+        public static extern int ThinkingConfigCreate(out IntPtr result);
 
         [DllImport(Library, EntryPoint = "litert_lm_thinking_config_set_enable_thinking")]
-        public static extern void ThinkingConfigSetEnableThinking(
+        public static extern int ThinkingConfigSetEnableThinking(
             IntPtr config,
             [MarshalAs(UnmanagedType.I1)] bool enableThinking);
 
         [DllImport(Library, EntryPoint = "litert_lm_thinking_config_set_thinking_token_budget")]
-        public static extern void ThinkingConfigSetTokenBudget(IntPtr config, int tokenBudget);
+        public static extern int ThinkingConfigSetTokenBudget(IntPtr config, int tokenBudget);
 
         [DllImport(Library, EntryPoint = "litert_lm_thinking_config_delete")]
         public static extern void ThinkingConfigDelete(IntPtr config);
@@ -137,16 +150,16 @@ namespace LiteRtLmUnity
         // --- Conversation config ----------------------------------------------
 
         [DllImport(Library, EntryPoint = "litert_lm_conversation_config_create")]
-        public static extern IntPtr ConversationConfigCreate();
+        public static extern int ConversationConfigCreate(out IntPtr result);
 
         [DllImport(Library, EntryPoint = "litert_lm_conversation_config_set_session_config")]
-        public static extern void ConversationConfigSetSessionConfig(IntPtr config, IntPtr sessionConfig);
+        public static extern int ConversationConfigSetSessionConfig(IntPtr config, IntPtr sessionConfig);
 
         [DllImport(Library, EntryPoint = "litert_lm_conversation_config_set_system_message")]
-        private static extern void ConversationConfigSetSystemMessageNative(IntPtr config, byte[] systemMessage);
+        private static extern int ConversationConfigSetSystemMessageNative(IntPtr config, byte[] systemMessage);
 
         [DllImport(Library, EntryPoint = "litert_lm_conversation_config_set_thinking_config")]
-        public static extern void ConversationConfigSetThinkingConfig(IntPtr config, IntPtr thinkingConfig);
+        public static extern int ConversationConfigSetThinkingConfig(IntPtr config, IntPtr thinkingConfig);
 
         [DllImport(Library, EntryPoint = "litert_lm_conversation_config_delete")]
         public static extern void ConversationConfigDelete(IntPtr config);
@@ -154,27 +167,28 @@ namespace LiteRtLmUnity
         // --- Conversation -----------------------------------------------------
 
         [DllImport(Library, EntryPoint = "litert_lm_conversation_create")]
-        public static extern IntPtr ConversationCreate(IntPtr engine, IntPtr config);
+        public static extern int ConversationCreate(IntPtr engine, IntPtr config, out IntPtr result);
 
         [DllImport(Library, EntryPoint = "litert_lm_conversation_delete")]
         public static extern void ConversationDelete(IntPtr conversation);
 
         [DllImport(Library, EntryPoint = "litert_lm_conversation_send_message")]
-        private static extern IntPtr ConversationSendMessageNative(
+        private static extern int ConversationSendMessageNative(
             IntPtr conversation,
             byte[] messageJson,
             byte[] extraContext,
-            IntPtr optionalArgs);
+            IntPtr optionalArgs,
+            out IntPtr response);
 
         [DllImport(Library, EntryPoint = "litert_lm_json_response_get_string")]
-        private static extern IntPtr JsonResponseGetStringNative(IntPtr response);
+        private static extern int JsonResponseGetStringNative(IntPtr response, out IntPtr json);
 
         [DllImport(Library, EntryPoint = "litert_lm_json_response_delete")]
         public static extern void JsonResponseDelete(IntPtr response);
 
         // --- Managed wrappers -------------------------------------------------
 
-        public static IntPtr EngineSettingsCreate(string modelPath, string backend)
+        public static int EngineSettingsCreate(string modelPath, string backend, out IntPtr result)
         {
             // The audio backend stays unset: this sample never sends audio, and
             // asking for one only makes the engine load more than it needs.
@@ -182,27 +196,61 @@ namespace LiteRtLmUnity
                 ToUtf8(modelPath),
                 ToUtf8(backend),
                 ToUtf8(backend),
-                null);
+                null,
+                out result);
         }
 
-        public static void EngineSettingsSetCacheDir(IntPtr settings, string cacheDir)
+        public static int EngineSettingsSetCacheDir(IntPtr settings, string cacheDir)
         {
-            EngineSettingsSetCacheDirNative(settings, ToUtf8(cacheDir));
+            return EngineSettingsSetCacheDirNative(settings, ToUtf8(cacheDir));
         }
 
-        public static void ConversationConfigSetSystemMessage(IntPtr config, string systemMessage)
+        public static int ConversationConfigSetSystemMessage(IntPtr config, string systemMessage)
         {
-            ConversationConfigSetSystemMessageNative(config, ToUtf8(systemMessage));
+            return ConversationConfigSetSystemMessageNative(config, ToUtf8(systemMessage));
         }
 
-        public static IntPtr ConversationSendMessage(IntPtr conversation, string messageJson)
+        public static int ConversationSendMessage(
+            IntPtr conversation,
+            string messageJson,
+            out IntPtr response)
         {
-            return ConversationSendMessageNative(conversation, ToUtf8(messageJson), null, IntPtr.Zero);
+            return ConversationSendMessageNative(
+                conversation,
+                ToUtf8(messageJson),
+                null,
+                IntPtr.Zero,
+                out response);
         }
 
-        public static string JsonResponseGetString(IntPtr response)
+        public static int JsonResponseGetString(IntPtr response, out string json)
         {
-            return FromUtf8(JsonResponseGetStringNative(response));
+            int status = JsonResponseGetStringNative(response, out IntPtr pointer);
+
+            // The string belongs to the response object, so it is copied here.
+            json = FromUtf8(pointer);
+            return status;
+        }
+
+        /// <summary>
+        /// Throws when <paramref name="status"/> reports a failure, with the
+        /// reason the library recorded for it.
+        /// </summary>
+        /// <remarks>
+        /// The library keeps the message per thread and replaces it on the next
+        /// failure, so this has to run on the calling thread, straight after the
+        /// call it checks.
+        /// </remarks>
+        public static void ThrowIfFailed(int status)
+        {
+            if (status == StatusOk)
+            {
+                return;
+            }
+
+            string reason = FromUtf8(GetLastErrorMessageNative());
+            throw new LiteRtLmException(
+                string.IsNullOrWhiteSpace(reason) ? $"LiteRT-LM status {status}" : reason);
         }
 
         private static byte[] ToUtf8(string value)

@@ -48,6 +48,11 @@ namespace LiteRtLmUnity
             "The LiteRT-LM Editor library is not installed. Run " +
             "Tools > LiteRT-LM > Install Editor Native Library.";
 
+        private const string OutdatedLibraryMessage =
+            "The installed LiteRT-LM Editor library is older than this package " +
+            "expects. Restart the Editor, then run " +
+            "Tools > LiteRT-LM > Install Editor Native Library again.";
+
         // The engine outlives a single Play session on purpose: loading the model
         // takes seconds, and reloading it every time Play is pressed would give
         // back exactly the delay this backend exists to remove. It is released on
@@ -248,56 +253,59 @@ namespace LiteRtLmUnity
 
                 try
                 {
-                    sessionConfig = LiteRtLmNative.SessionConfigCreate();
+                    LiteRtLmNative.ThrowIfFailed(LiteRtLmNative.SessionConfigCreate(out sessionConfig));
 
                     if (options.AnswerTokenBudget > 0)
                     {
-                        LiteRtLmNative.SessionConfigSetMaxOutputTokens(sessionConfig, options.AnswerTokenBudget);
+                        LiteRtLmNative.ThrowIfFailed(
+                            LiteRtLmNative.SessionConfigSetMaxOutputTokens(sessionConfig, options.AnswerTokenBudget));
                     }
 
                     if (applySampler)
                     {
-                        sampler = LiteRtLmNative.SamplerParamsCreate(LiteRtLmNative.SamplerTypeTopK);
-                        LiteRtLmNative.SamplerParamsSetTopK(sampler, options.TopK);
-                        LiteRtLmNative.SamplerParamsSetTopP(sampler, options.TopP);
-                        LiteRtLmNative.SamplerParamsSetTemperature(sampler, options.Temperature);
-                        LiteRtLmNative.SamplerParamsSetSeed(sampler, options.Seed);
-                        LiteRtLmNative.SessionConfigSetSamplerParams(sessionConfig, sampler);
+                        LiteRtLmNative.ThrowIfFailed(LiteRtLmNative.SamplerParamsCreate(LiteRtLmNative.SamplerTypeTopK, out sampler));
+                        LiteRtLmNative.ThrowIfFailed(
+                            LiteRtLmNative.SamplerParamsSetTopK(sampler, options.TopK));
+                        LiteRtLmNative.ThrowIfFailed(
+                            LiteRtLmNative.SamplerParamsSetTopP(sampler, options.TopP));
+                        LiteRtLmNative.ThrowIfFailed(
+                            LiteRtLmNative.SamplerParamsSetTemperature(sampler, options.Temperature));
+                        LiteRtLmNative.ThrowIfFailed(
+                            LiteRtLmNative.SamplerParamsSetSeed(sampler, options.Seed));
+                        LiteRtLmNative.ThrowIfFailed(
+                            LiteRtLmNative.SessionConfigSetSamplerParams(sessionConfig, sampler));
                     }
 
-                    conversationConfig = LiteRtLmNative.ConversationConfigCreate();
-                    LiteRtLmNative.ConversationConfigSetSessionConfig(conversationConfig, sessionConfig);
+                    LiteRtLmNative.ThrowIfFailed(LiteRtLmNative.ConversationConfigCreate(out conversationConfig));
+                    LiteRtLmNative.ThrowIfFailed(
+                        LiteRtLmNative.ConversationConfigSetSessionConfig(conversationConfig, sessionConfig));
 
                     if (!string.IsNullOrWhiteSpace(options.SystemPrompt))
                     {
-                        LiteRtLmNative.ConversationConfigSetSystemMessage(conversationConfig, options.SystemPrompt);
+                        LiteRtLmNative.ThrowIfFailed(
+                            LiteRtLmNative.ConversationConfigSetSystemMessage(conversationConfig, options.SystemPrompt));
                     }
 
-                    thinking = LiteRtLmNative.ThinkingConfigCreate();
-                    LiteRtLmNative.ThinkingConfigSetEnableThinking(thinking, options.EnableThinking);
-                    LiteRtLmNative.ThinkingConfigSetTokenBudget(thinking, options.ThinkingTokenBudget);
-                    LiteRtLmNative.ConversationConfigSetThinkingConfig(conversationConfig, thinking);
+                    LiteRtLmNative.ThrowIfFailed(LiteRtLmNative.ThinkingConfigCreate(out thinking));
+                    LiteRtLmNative.ThrowIfFailed(
+                        LiteRtLmNative.ThinkingConfigSetEnableThinking(thinking, options.EnableThinking));
+                    LiteRtLmNative.ThrowIfFailed(
+                        LiteRtLmNative.ThinkingConfigSetTokenBudget(thinking, options.ThinkingTokenBudget));
+                    LiteRtLmNative.ThrowIfFailed(
+                        LiteRtLmNative.ConversationConfigSetThinkingConfig(conversationConfig, thinking));
 
                     // One conversation per request, as on the device: this sample
                     // answers one question about one image, and keeping history
                     // would only grow the context with unused image tokens.
-                    conversation = LiteRtLmNative.ConversationCreate(s_engine, conversationConfig);
-                    if (conversation == IntPtr.Zero)
-                    {
-                        ReportFailure(requestId, "Could not start the conversation");
-                        return;
-                    }
-
-                    response = LiteRtLmNative.ConversationSendMessage(conversation, messageJson);
-                    if (response == IntPtr.Zero)
-                    {
-                        ReportFailure(requestId, "Inference failed");
-                        return;
-                    }
+                    LiteRtLmNative.ThrowIfFailed(
+                        LiteRtLmNative.ConversationCreate(s_engine, conversationConfig, out conversation));
+                    LiteRtLmNative.ThrowIfFailed(
+                        LiteRtLmNative.ConversationSendMessage(conversation, messageJson, out response));
 
                     // Only the native read happens here. JsonUtility is a Unity API,
                     // so the response is parsed back on the main thread.
-                    string responseJson = LiteRtLmNative.JsonResponseGetString(response);
+                    LiteRtLmNative.ThrowIfFailed(
+                        LiteRtLmNative.JsonResponseGetString(response, out string responseJson));
                     PostReport(() => CompleteAnalysis(requestId, responseJson));
                 }
                 catch (DllNotFoundException)
@@ -306,6 +314,23 @@ namespace LiteRtLmUnity
                         requestId,
                         LlmPhase.Error,
                         MissingLibraryMessage,
+                        null));
+                }
+                catch (EntryPointNotFoundException)
+                {
+                    PostReport(() => _manager.ReportAnalysis(
+                        requestId,
+                        LlmPhase.Error,
+                        OutdatedLibraryMessage,
+                        null));
+                }
+                catch (LiteRtLmException exception)
+                {
+                    string reason = exception.Message;
+                    PostReport(() => _manager.ReportAnalysis(
+                        requestId,
+                        LlmPhase.Error,
+                        $"Inference failed: {reason}",
                         null));
                 }
                 finally
@@ -358,27 +383,23 @@ namespace LiteRtLmUnity
 
             try
             {
-                settings = LiteRtLmNative.EngineSettingsCreate(modelPath, backend);
-                if (settings == IntPtr.Zero)
-                {
-                    return $"the {backend} settings were rejected{SeeConsole}";
-                }
+                LiteRtLmNative.ThrowIfFailed(
+                    LiteRtLmNative.EngineSettingsCreate(modelPath, backend, out settings));
 
                 // The image scenes send exactly one picture per request.
-                LiteRtLmNative.EngineSettingsSetMaxNumImages(settings, 1);
+                LiteRtLmNative.ThrowIfFailed(
+                    LiteRtLmNative.EngineSettingsSetMaxNumImages(settings, 1));
 
                 // The GPU backend writes its compiled weight cache here and will
                 // not create the folder itself, so loading fails outright when it
                 // is missing. The cache is what makes later loads fast.
                 string cacheDirectory = Path.Combine(Path.GetTempPath(), "LiteRtLmUnity");
                 Directory.CreateDirectory(cacheDirectory);
-                LiteRtLmNative.EngineSettingsSetCacheDir(settings, cacheDirectory);
+                LiteRtLmNative.ThrowIfFailed(
+                    LiteRtLmNative.EngineSettingsSetCacheDir(settings, cacheDirectory));
 
-                IntPtr engine = LiteRtLmNative.EngineCreate(settings);
-                if (engine == IntPtr.Zero)
-                {
-                    return $"the model could not be loaded on the {backend}{SeeConsole}";
-                }
+                LiteRtLmNative.ThrowIfFailed(
+                    LiteRtLmNative.EngineCreate(settings, out IntPtr engine));
 
                 s_engine = engine;
                 s_engineUsesGpu = backend == "GPU";
@@ -388,6 +409,14 @@ namespace LiteRtLmUnity
             {
                 return MissingLibraryMessage;
             }
+            catch (EntryPointNotFoundException)
+            {
+                return OutdatedLibraryMessage;
+            }
+            catch (LiteRtLmException exception)
+            {
+                return $"the {backend} backend reported: {exception.Message}";
+            }
             finally
             {
                 if (settings != IntPtr.Zero)
@@ -396,12 +425,6 @@ namespace LiteRtLmUnity
                 }
             }
         }
-
-        /// <summary>
-        /// LiteRT-LM reports nothing through the C API when a call fails; it
-        /// writes the reason to its own log, which Unity captures.
-        /// </summary>
-        private const string SeeConsole = ". See the Console for the LiteRT-LM message.";
 
 #if UNITY_EDITOR_WIN
         private static bool s_shaderCompilerLoaded;
@@ -463,15 +486,6 @@ namespace LiteRtLmUnity
             return null;
         }
 #endif
-
-        private void ReportFailure(int requestId, string message)
-        {
-            PostReport(() => _manager.ReportAnalysis(
-                requestId,
-                LlmPhase.Error,
-                message + SeeConsole,
-                null));
-        }
 
         /// <summary>
         /// Builds the message the C API expects. The shape matches

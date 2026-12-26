@@ -126,7 +126,7 @@ InitTestScene*.unity*
 *.partial.meta
 
 # LiteRT-LM Editor library, installed on demand by
-# Tools > LiteRT-LM > Install Editor Native Library. 140 MB, and reproducible
+# Tools > LiteRT-LM > Install Editor Native Library. 150 MB, and reproducible
 # from a GitHub release, so it is not tracked here. The Windows folder also
 # holds the DirectX Shader Compiler the GPU backend loads.
 **/[Aa]ssets/Plugins/macOS/

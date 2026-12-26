@@ -26,14 +26,12 @@ namespace LiteRtLmUnity
     /// dependency instead.
     /// </para>
     /// <para>
-    /// macOS and Windows are fed from different releases. LiteRT-LM attaches the
-    /// macOS framework to every release, so that one follows
-    /// <see cref="LiteRtLmAndroidBuildSetup.LiteRtLmVersion"/> and stays in step
-    /// with the APK. The Windows library has only ever been published once, in
-    /// the multi-platform C API bundle attached to v0.16.0, so Windows is pinned
-    /// there. The two are interchangeable for this package's purposes: every
-    /// entry point <see cref="LiteRtLmNative"/> declares has the same signature
-    /// in both.
+    /// macOS and Windows are fed from different archives of the same release,
+    /// the one <see cref="LiteRtLmAndroidBuildSetup.LiteRtLmVersion"/> names, so
+    /// both stay in step with the APK. The Windows archive carries the C API's own
+    /// version in its name, so <see cref="WindowsArchiveName"/> has to be updated
+    /// together with that constant. Not every release attaches it, which is worth
+    /// checking before moving to a new one.
     /// </para>
     /// </remarks>
     public static class EditorNativeLibrarySetup
@@ -59,15 +57,14 @@ namespace LiteRtLmUnity
         // --- Windows ----------------------------------------------------------
 
         /// <summary>
-        /// The only LiteRT-LM release that carries a Windows build of the C API.
+        /// The multi-platform C API bundle. Its version is that of the C API, not
+        /// of the LiteRT-LM release it is attached to.
         /// </summary>
-        private const string WindowsBundleTag = "v0.16.0";
-
-        private const string WindowsArchiveName = "litert_lm_c_api-0.1.0.zip";
+        private const string WindowsArchiveName = "litert_lm_c_api-1.2.0.zip";
 
         private static string WindowsDownloadUrl =>
             "https://github.com/google-ai-edge/LiteRT-LM/releases/download/" +
-            $"{WindowsBundleTag}/{WindowsArchiveName}";
+            $"v{LiteRtLmAndroidBuildSetup.LiteRtLmVersion}/{WindowsArchiveName}";
 
         /// <summary>
         /// The DirectX Shader Compiler release the GPU backend needs. Dawn asks
@@ -204,7 +201,7 @@ namespace LiteRtLmUnity
             }
 
             Debug.Log(
-                $"Installed litert-lm.dll (LiteRT-LM {WindowsBundleTag}) and the DirectX " +
+                $"Installed litert-lm.dll (LiteRT-LM v{LiteRtLmAndroidBuildSetup.LiteRtLmVersion}) and the DirectX " +
                 $"Shader Compiler it needs for the GPU at {WindowsPluginDirectory}. " +
                 "Enter Play mode to run the model in the Editor.");
         }

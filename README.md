@@ -99,7 +99,7 @@ On macOS and Windows, you can run the model from `LocalModels/` without building
 | Prefer Gpu | Uses Metal / Direct3D 12, with automatic CPU fallback |
 | Test Image | Image sent to inference in place of a camera frame |
 
-The native library is downloaded once (about 140 MB on macOS or 200 MB on Windows). The model remains loaded for the Editor session, and an initial temporary cache of about 2 GB makes later loads faster.
+The native library is downloaded once (about 50 MB on macOS or 180 MB on Windows). The model remains loaded for the Editor session, and an initial temporary cache of about 2 GB makes later loads faster.
 
 <details>
 <summary>Editor limitations</summary>
