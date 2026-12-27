@@ -94,17 +94,6 @@ The standard `gemma-4-E2B-it.litertlm` is recommended. `gemma-4-E2B-it-gpu.liter
 
 </details>
 
-<details>
-<summary>Check whether a model supports image input</summary>
-
-```bash
-LC_ALL=C grep -a -o -E "tf_lite_[a-z_]+" <model> | sort -u
-```
-
-The model supports images if the output contains `tf_lite_vision_encoder`.
-
-</details>
-
 ### 2. Choose a scene and build
 
 1. Open `ARFoundationApp` or `SimpleMobileApp` in Unity.

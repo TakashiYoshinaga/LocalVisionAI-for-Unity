@@ -94,17 +94,6 @@ MetaXRSDK_App/LocalModels/gemma-4-E2B-it.litertlm
 
 </details>
 
-<details>
-<summary>モデルが画像入力に対応しているか確認する</summary>
-
-```bash
-LC_ALL=C grep -a -o -E "tf_lite_[a-z_]+" <モデル> | sort -u
-```
-
-`tf_lite_vision_encoder`が出力されれば画像入力に対応しています。
-
-</details>
-
 ### 2. シーンを選んでビルドする
 
 1. `ARFoundationApp`または`SimpleMobileApp`をUnityで開きます。
