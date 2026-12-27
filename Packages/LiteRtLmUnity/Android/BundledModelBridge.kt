@@ -23,10 +23,19 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.InputStream
 import java.security.MessageDigest
 import java.util.Locale
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
+
+/**
+ * Lets the kernel drop the cached pages of a file. Android has no public Java API
+ * for this, so the Unity side implements it.
+ */
+interface PageCacheReleaser {
+    fun release(path: String)
+}
 
 object BundledModelBridge {
     private const val LOG_TAG = "LocalVisionAI"
@@ -34,6 +43,13 @@ object BundledModelBridge {
     private const val BUFFER_SIZE = 1024 * 1024
     private const val STORAGE_MARGIN_BYTES = 16L * 1024L * 1024L
     private const val PROGRESS_STEP = 0.01f
+
+    /**
+     * Unpacking reads and writes several gigabytes, which fills the free memory
+     * with cached file pages. Android may then close the app before it has
+     * reclaimed them, so they are handed back every time this much is written.
+     */
+    private const val CACHE_RELEASE_STEP_BYTES = 64L * 1024L * 1024L
 
     /**
      * Gemma 4 wraps its thinking text in these markers. Declaring them as a
@@ -58,7 +74,8 @@ object BundledModelBridge {
     fun prepareBundledModel(
         callbackGameObject: String,
         assetPath: String,
-        destinationFileName: String
+        destinationFileName: String,
+        pageCacheReleaser: PageCacheReleaser
     ) {
         if (!isPreparing.compareAndSet(false, true)) {
             send(
@@ -77,7 +94,8 @@ object BundledModelBridge {
                 prepare(
                     callbackGameObject,
                     assetPath,
-                    destinationFileName
+                    destinationFileName,
+                    pageCacheReleaser
                 )
             } catch (exception: FileNotFoundException) {
                 sendError(
@@ -600,7 +618,8 @@ object BundledModelBridge {
     private fun prepare(
         callbackGameObject: String,
         assetPath: String,
-        destinationFileName: String
+        destinationFileName: String,
+        pageCacheReleaser: PageCacheReleaser
     ) {
         val activity = UnityPlayer.currentActivity
             ?: throw IllegalStateException("Unity activity is unavailable.")
@@ -643,6 +662,7 @@ object BundledModelBridge {
         val digest = MessageDigest.getInstance("SHA-256")
         var copiedBytes = 0L
         var lastReportedProgress = -1f
+        var lastReleasedBytes = 0L
 
         try {
             FileOutputStream(partial).use { output ->
@@ -651,7 +671,7 @@ object BundledModelBridge {
                 for (partIndex in 0 until metadata.partCount) {
                     val partPath = partAssetPath(assetPath, partIndex)
 
-                    activity.assets.open(partPath, AssetManager.ACCESS_STREAMING)
+                    openAsset(activity.assets, partPath)
                         .use { input ->
                             while (true) {
                                 val read = input.read(buffer)
@@ -662,6 +682,15 @@ object BundledModelBridge {
                                 output.write(buffer, 0, read)
                                 digest.update(buffer, 0, read)
                                 copiedBytes += read
+
+                                if (copiedBytes - lastReleasedBytes >=
+                                    CACHE_RELEASE_STEP_BYTES) {
+                                    lastReleasedBytes = copiedBytes
+                                    // Only pages already on disk can be dropped.
+                                    output.fd.sync()
+                                    pageCacheReleaser.release(partial.absolutePath)
+                                    pageCacheReleaser.release(activity.packageCodePath)
+                                }
 
                                 val progress = if (metadata.size > 0L) {
                                     (copiedBytes.toDouble() / metadata.size.toDouble())
@@ -689,6 +718,9 @@ object BundledModelBridge {
                 output.fd.sync()
             }
 
+            pageCacheReleaser.release(partial.absolutePath)
+            pageCacheReleaser.release(activity.packageCodePath)
+
             val copiedHash = digest.digest().toHex()
             if (copiedBytes != metadata.size ||
                 !copiedHash.equals(metadata.sha256, ignoreCase = true)) {
@@ -712,6 +744,18 @@ object BundledModelBridge {
             throw exception
         }
     }
+
+    /**
+     * Opens an asset for plain reads. AssetManager.open maps a stored asset into
+     * memory, and mapped pages cannot be dropped; it is only the fallback for an
+     * asset that was compressed into the APK.
+     */
+    private fun openAsset(assets: AssetManager, path: String): InputStream =
+        try {
+            assets.openFd(path).createInputStream()
+        } catch (_: FileNotFoundException) {
+            assets.open(path, AssetManager.ACCESS_STREAMING)
+        }
 
     private fun readMetadata(
         assets: AssetManager,

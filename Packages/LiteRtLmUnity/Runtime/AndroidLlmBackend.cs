@@ -4,6 +4,7 @@
 #if UNITY_ANDROID && !UNITY_EDITOR
 
 using System;
+using System.Runtime.InteropServices;
 using UnityEngine;
 
 namespace LiteRtLmUnity
@@ -46,7 +47,8 @@ namespace LiteRtLmUnity
                     "prepareBundledModel",
                     _callbackGameObject,
                     BundledModelPaths.AndroidAssetPath,
-                    BundledModelPaths.FileName);
+                    BundledModelPaths.FileName,
+                    new PageCacheReleaser());
             }
             catch (Exception exception)
             {
@@ -169,6 +171,46 @@ namespace LiteRtLmUnity
                 Debug.LogWarning(
                     $"Could not shut down the AI engine cleanly: {exception.Message}");
             }
+        }
+
+        /// <summary>
+        /// Implements the bridge's <c>PageCacheReleaser</c>. Kotlin calls it on its
+        /// own worker thread while it unpacks the model, so it must not touch any
+        /// Unity API. It only gives the kernel a hint, so a failure is ignored.
+        /// </summary>
+        private sealed class PageCacheReleaser : AndroidJavaProxy
+        {
+            private const int ReadOnly = 0;
+            private const int DontNeed = 4;
+
+            public PageCacheReleaser()
+                : base("com.takashiyoshinaga.localvisionai.PageCacheReleaser")
+            {
+            }
+
+            // Named after the Kotlin method: AndroidJavaProxy matches by name.
+            // ReSharper disable once InconsistentNaming
+            public void release(string path)
+            {
+                int descriptor = Open(path, ReadOnly);
+                if (descriptor < 0)
+                {
+                    return;
+                }
+
+                // A length of 0 covers the whole file.
+                Advise(descriptor, 0, 0, DontNeed);
+                Close(descriptor);
+            }
+
+            [DllImport("libc", EntryPoint = "open")]
+            private static extern int Open(string path, int flags);
+
+            [DllImport("libc", EntryPoint = "posix_fadvise64")]
+            private static extern int Advise(int descriptor, long offset, long length, int advice);
+
+            [DllImport("libc", EntryPoint = "close")]
+            private static extern int Close(int descriptor);
         }
     }
 }
