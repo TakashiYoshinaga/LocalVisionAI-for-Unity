@@ -226,7 +226,7 @@ public class ImageCaptureManager : MonoBehaviour
             dimensions.y,
             0,
             RenderTextureFormat.ARGB32,
-            RenderTextureReadWrite.Linear);
+            RenderTextureReadWrite.Default);
         RenderTexture previous = RenderTexture.active;
 
         try
