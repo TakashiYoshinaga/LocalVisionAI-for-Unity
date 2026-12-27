@@ -28,6 +28,7 @@ A **fully offline** Unity sample that analyzes Android camera images with Gemma.
 | `ARFoundationApp` | AR Foundation / ARCore | Projects that may add AR features later |
 | `SimpleMobileApp` | `WebCamTexture` | Conventional camera apps |
 | `AndroidXR_App` | `WebCamTexture` | Android XR devices |
+| `MetaXRSDK_App` | Passthrough Camera API | Meta Quest 3 / 3S |
 
 `ARFoundationApp` contains only the minimum setup needed to start developing an AR app. It does not currently place objects, create anchors, or detect planes. Its image samples require an ARCore-capable device.
 
@@ -45,6 +46,10 @@ Inference takes from a few seconds to a few tens of seconds, depending on the de
 
 The `AndroidXR_App` scenes are in `Assets/Scenes/LocalVisionAI/`, with the same names and inputs as the table above. The image sent to the AI, the prompt, the answer and the buttons sit in the lower part of the view and follow your head. Buttons are operated with hand tracking. The first launches after installing may be closed for lack of memory while the model loads. If that happens, start the app again.
 
+### Meta Quest
+
+`MetaXRSDK_App` contains one scene, `Assets/Scenes/LocalVisionAI/1-VisionAI-UserPrompt` (camera image + prompt typed on screen), laid out like the Android XR version and operated with hands or controllers. It uses the Passthrough Camera API, which needs a Quest 3 or Quest 3S on Horizon OS v74 or later.
+
 ## Why this sample exists
 
 Using OCR in an AR app often means keeping a moving subject inside a fixed ROI. That is difficult when the subject is not level or the user cannot capture it from an ideal angle and position. Avoiding this problem by requiring tightly controlled capture conditions also makes the app harder to use.
@@ -61,6 +66,7 @@ Download `gemma-4-E2B-it.litertlm` from [litert-community/gemma-4-E2B-it-litert-
 ARFoundationApp/LocalModels/gemma-4-E2B-it.litertlm
 SimpleMobileApp/LocalModels/gemma-4-E2B-it.litertlm
 AndroidXR_App/LocalModels/gemma-4-E2B-it.litertlm
+MetaXRSDK_App/LocalModels/gemma-4-E2B-it.litertlm
 ```
 
 `.litertlm` files are excluded from Git. To use another model such as E4B, also update `FileName` in `Packages/LiteRtLmUnity/Runtime/BundledModelPaths.cs`.
@@ -180,6 +186,7 @@ Packages/LiteRtLmUnity/
 ARFoundationApp/Assets/Scripts/  AR Foundation camera and UI code
 SimpleMobileApp/Assets/Scripts/  WebCamTexture camera and UI code
 AndroidXR_App/Assets/Scripts/LocalVisionAI/  Android XR camera and UI code
+MetaXRSDK_App/Assets/Scripts/LocalVisionAI/  Meta Quest camera and UI code
 ```
 
 Camera-specific code stays in each sample project; model management and inference stay in the package.
@@ -192,6 +199,7 @@ Camera-specific code stays in each sample project; model management and inferenc
 | ObservableCollections | 3.3.4 | R3-aware collections |
 | UniTask | Git URL | Asynchronous operations |
 | AR Foundation / ARCore | 6.6.2 | `ARFoundationApp` only |
+| Meta XR SDK | 210.0.0 | `MetaXRSDK_App` only |
 
 See the [R3 and UniTask installation guide](Documents/ExternalTools/R3_UniTask_Installation.md). The LiteRT-LM Android library is added automatically as a Gradle dependency.
 

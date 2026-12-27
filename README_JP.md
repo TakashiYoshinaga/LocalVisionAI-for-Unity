@@ -21,13 +21,14 @@ Android端末のカメラ画像をGemmaで解析する、**完全オフライン
 
 > Android固有のKotlinブリッジとGradle設定を使用するため、iOSやデスクトップ向けにはビルドできません。macOS / WindowsのUnity Editorでは開発用に直接実行できます。
 
-### 3つのサンプルプロジェクト
+### 4つのサンプルプロジェクト
 
 | プロジェクト | カメラ | 適した用途 |
 |---|---|---|
 | `ARFoundationApp` | AR Foundation / ARCore | 将来AR機能を追加したい場合 |
 | `SimpleMobileApp` | `WebCamTexture` | 通常のカメラアプリとして使う場合 |
 | `AndroidXR_App` | `WebCamTexture` | Android XRデバイスで使う場合 |
+| `MetaXRSDK_App` | Passthrough Camera API | Meta Quest 3 / 3Sで使う場合 |
 
 `ARFoundationApp`は、これからARアプリを開発するための最低限のセットアップだけを済ませた構成です。現時点では、オブジェクト配置、アンカー、平面認識などのAR機能は実装していません。画像サンプルの実行にはARCore対応端末が必要です。
 
@@ -45,6 +46,10 @@ Android端末のカメラ画像をGemmaで解析する、**完全オフライン
 
 `AndroidXR_App`のシーンは`Assets/Scenes/LocalVisionAI/`にあります。シーン名と入力は上の表と同じです。AIへ送った画像、入力テキスト、回答、ボタンは視界の下部に表示され、頭の向きに追従します。ボタンはハンドトラッキングで操作します。インストール直後の起動では、モデルの読み込み中にメモリ不足でアプリが終了することがあります。その場合は起動し直してください。
 
+### Meta Quest版
+
+`MetaXRSDK_App`のシーンは`Assets/Scenes/LocalVisionAI/1-VisionAI-UserPrompt`（カメラ画像 + 画面から入力するプロンプト）の1つです。画面構成はAndroid XR版と同じで、ハンドトラッキングまたはコントローラーで操作します。カメラの取得にPassthrough Camera APIを使うため、Horizon OS v74以降のQuest 3またはQuest 3Sが必要です。
+
 ## このサンプルを作った理由
 
 ARアプリでOCRを使うとき、動いている対象を固定のROI（読み取り範囲）へ収め続けるのは簡単ではありません。対象が水平とは限らず、ユーザーが理想的な角度や位置から撮影できるとも限らないためです。この問題を避けるために撮影条件を厳しくすると、アプリの使いやすさも損なわれます。
@@ -61,6 +66,7 @@ ARアプリでOCRを使うとき、動いている対象を固定のROI（読み
 ARFoundationApp/LocalModels/gemma-4-E2B-it.litertlm
 SimpleMobileApp/LocalModels/gemma-4-E2B-it.litertlm
 AndroidXR_App/LocalModels/gemma-4-E2B-it.litertlm
+MetaXRSDK_App/LocalModels/gemma-4-E2B-it.litertlm
 ```
 
 `.litertlm`ファイルはGit管理外です。E4Bなど別のモデルを使う場合は、`Packages/LiteRtLmUnity/Runtime/BundledModelPaths.cs`の`FileName`も変更してください。
@@ -180,6 +186,7 @@ Packages/LiteRtLmUnity/
 ARFoundationApp/Assets/Scripts/  AR Foundation版のカメラ・UI処理
 SimpleMobileApp/Assets/Scripts/  WebCamTexture版のカメラ・UI処理
 AndroidXR_App/Assets/Scripts/LocalVisionAI/  Android XR版のカメラ・UI処理
+MetaXRSDK_App/Assets/Scripts/LocalVisionAI/  Meta Quest版のカメラ・UI処理
 ```
 
 カメラ固有の処理は各サンプル側、モデル管理と推論処理はパッケージ側に置いています。
@@ -192,6 +199,7 @@ AndroidXR_App/Assets/Scripts/LocalVisionAI/  Android XR版のカメラ・UI処�
 | ObservableCollections | 3.3.4 | R3対応コレクション |
 | UniTask | Git URL | 非同期処理 |
 | AR Foundation / ARCore | 6.6.2 | `ARFoundationApp`のみ |
+| Meta XR SDK | 210.0.0 | `MetaXRSDK_App`のみ |
 
 導入方法は[R3とUniTaskのインストール手順](Documents/ExternalTools/R3_UniTask_Installation.md)を参照してください。LiteRT-LMのAndroidライブラリはGradle依存として自動追加されます。
 
