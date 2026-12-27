@@ -4,9 +4,16 @@
 
 A **fully offline** Unity sample that analyzes Android camera images with Gemma. It uses Google's [LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM), with the model bundled in the APK. Captured images and prompts never leave the device.
 
-[![LocalVisionAI OCR demo](Documents/Materials/YouTubeThumbnail_OfflineVisionAI_EN.png)](https://www.linkedin.com/posts/tks-yoshinaga_localllms-ocr-computervision-activity-7506653758345560064-FxHq)
-
-[Watch the demo on YouTube](https://www.youtube.com/watch?v=gVoTzhzCqSQ)
+<table>
+  <tr>
+    <th width="50%">Phone</th>
+    <th width="50%">AR glasses (XREAL AURA)</th>
+  </tr>
+  <tr>
+    <td><a href="https://www.youtube.com/watch?v=gVoTzhzCqSQ"><img src="Documents/Materials/YouTubeThumbnail_OfflineVisionAI_EN.png" alt="Watch the phone demo on YouTube" width="100%"></a></td>
+    <td><a href="https://www.youtube.com/watch?v=xXLR041lVvQ"><img src="https://img.youtube.com/vi/xXLR041lVvQ/maxresdefault.jpg" alt="Watch the XREAL AURA demo on YouTube" width="100%"></a></td>
+  </tr>
+</table>
 
 ## At a glance
 

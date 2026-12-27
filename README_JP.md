@@ -4,9 +4,16 @@
 
 Android端末のカメラ画像をGemmaで解析する、**完全オフライン**のUnityサンプルです。推論にはGoogleの[LiteRT-LM](https://github.com/google-ai-edge/LiteRT-LM)を使用し、モデルはAPKに同梱します。撮影した画像やプロンプトが端末の外へ送信されることはありません。
 
-[![LocalVisionAI OCRデモ](Documents/Materials/YouTubeThumbnail_OfflineVisionAI.png)](https://www.linkedin.com/posts/tks-yoshinaga_localllms-ocr-computervision-activity-7506653758345560064-FxHq)
-
-[YouTubeでデモ動画を見る](https://www.youtube.com/watch?v=gVoTzhzCqSQ)
+<table>
+  <tr>
+    <th width="50%">スマホ版</th>
+    <th width="50%">ARグラス版（XREAL AURA）</th>
+  </tr>
+  <tr>
+    <td><a href="https://www.youtube.com/watch?v=gVoTzhzCqSQ"><img src="Documents/Materials/YouTubeThumbnail_OfflineVisionAI.png" alt="スマホ版のデモをYouTubeで見る" width="100%"></a></td>
+    <td><a href="https://www.youtube.com/watch?v=xXLR041lVvQ"><img src="https://img.youtube.com/vi/xXLR041lVvQ/maxresdefault.jpg" alt="XREAL AURA版のデモをYouTubeで見る" width="100%"></a></td>
+  </tr>
+</table>
 
 ## 概要
 
