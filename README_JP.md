@@ -21,12 +21,13 @@ Android端末のカメラ画像をGemmaで解析する、**完全オフライン
 
 > Android固有のKotlinブリッジとGradle設定を使用するため、iOSやデスクトップ向けにはビルドできません。macOS / WindowsのUnity Editorでは開発用に直接実行できます。
 
-### 2つのサンプルプロジェクト
+### 3つのサンプルプロジェクト
 
 | プロジェクト | カメラ | 適した用途 |
 |---|---|---|
 | `ARFoundationApp` | AR Foundation / ARCore | 将来AR機能を追加したい場合 |
 | `SimpleMobileApp` | `WebCamTexture` | 通常のカメラアプリとして使う場合 |
+| `AndroidXR_App` | `WebCamTexture` | Android XRデバイスで使う場合 |
 
 `ARFoundationApp`は、これからARアプリを開発するための最低限のセットアップだけを済ませた構成です。現時点では、オブジェクト配置、アンカー、平面認識などのAR機能は実装していません。画像サンプルの実行にはARCore対応端末が必要です。
 
@@ -39,6 +40,10 @@ Android端末のカメラ画像をGemmaで解析する、**完全オフライン
 | `2-VisionAI-TextPrompt` | テキストのみ（一問一答、会話履歴なし） |
 
 推論時間は端末性能により数秒〜数十秒です。モデルの読み込みだけで2.5GB以上のメモリを使うため、RAMに余裕のある端末を推奨します。
+
+### Android XR版
+
+`AndroidXR_App`のシーンは`Assets/Scenes/LocalVisionAI/`にあります。シーン名と入力は上の表と同じです。AIへ送った画像、入力テキスト、回答、ボタンは視界の下部に表示され、頭の向きに追従します。ボタンはハンドトラッキングで操作します。Android XR Puckで`1-VisionAI-UserPrompt`の画像解析を確認しました。ただし、インストール直後の起動では、モデルの読み込み中にメモリ不足でアプリが終了することがあります。確認した端末では、起動し直すと動作しました。
 
 ## このサンプルを作った理由
 
@@ -55,6 +60,7 @@ ARアプリでOCRを使うとき、動いている対象を固定のROI（読み
 ```text
 ARFoundationApp/LocalModels/gemma-4-E2B-it.litertlm
 SimpleMobileApp/LocalModels/gemma-4-E2B-it.litertlm
+AndroidXR_App/LocalModels/gemma-4-E2B-it.litertlm
 ```
 
 `.litertlm`ファイルはGit管理外です。E4Bなど別のモデルを使う場合は、`Packages/LiteRtLmUnity/Runtime/BundledModelPaths.cs`の`FileName`も変更してください。
@@ -173,6 +179,7 @@ Packages/LiteRtLmUnity/
 
 ARFoundationApp/Assets/Scripts/  AR Foundation版のカメラ・UI処理
 SimpleMobileApp/Assets/Scripts/  WebCamTexture版のカメラ・UI処理
+AndroidXR_App/Assets/Scripts/LocalVisionAI/  Android XR版のカメラ・UI処理
 ```
 
 カメラ固有の処理は各サンプル側、モデル管理と推論処理はパッケージ側に置いています。

@@ -27,6 +27,7 @@ A **fully offline** Unity sample that analyzes Android camera images with Gemma.
 |---|---|---|
 | `ARFoundationApp` | AR Foundation / ARCore | Projects that may add AR features later |
 | `SimpleMobileApp` | `WebCamTexture` | Conventional camera apps |
+| `AndroidXR_App` | `WebCamTexture` | Android XR devices |
 
 `ARFoundationApp` contains only the minimum setup needed to start developing an AR app. It does not currently place objects, create anchors, or detect planes. Its image samples require an ARCore-capable device.
 
@@ -39,6 +40,10 @@ A **fully offline** Unity sample that analyzes Android camera images with Gemma.
 | `2-VisionAI-TextPrompt` | Text only (one-shot Q&A with no conversation history) |
 
 Inference takes from a few seconds to a few tens of seconds, depending on the device. Loading the model alone uses more than 2.5 GB of memory, so a device with ample RAM is recommended.
+
+### Android XR
+
+The `AndroidXR_App` scenes are in `Assets/Scenes/LocalVisionAI/`, with the same names and inputs as the table above. The image sent to the AI, the prompt, the answer and the buttons sit in the lower part of the view and follow your head. Buttons are operated with hand tracking. Image analysis in `1-VisionAI-UserPrompt` has been verified on an Android XR Puck. The first launches after installing may be closed for lack of memory while the model loads; on that device, starting the app again worked.
 
 ## Why this sample exists
 
@@ -55,6 +60,7 @@ Download `gemma-4-E2B-it.litertlm` from [litert-community/gemma-4-E2B-it-litert-
 ```text
 ARFoundationApp/LocalModels/gemma-4-E2B-it.litertlm
 SimpleMobileApp/LocalModels/gemma-4-E2B-it.litertlm
+AndroidXR_App/LocalModels/gemma-4-E2B-it.litertlm
 ```
 
 `.litertlm` files are excluded from Git. To use another model such as E4B, also update `FileName` in `Packages/LiteRtLmUnity/Runtime/BundledModelPaths.cs`.
@@ -173,6 +179,7 @@ Packages/LiteRtLmUnity/
 
 ARFoundationApp/Assets/Scripts/  AR Foundation camera and UI code
 SimpleMobileApp/Assets/Scripts/  WebCamTexture camera and UI code
+AndroidXR_App/Assets/Scripts/LocalVisionAI/  Android XR camera and UI code
 ```
 
 Camera-specific code stays in each sample project; model management and inference stay in the package.
