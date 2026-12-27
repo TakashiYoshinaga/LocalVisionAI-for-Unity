@@ -43,7 +43,7 @@ Inference takes from a few seconds to a few tens of seconds, depending on the de
 
 ### Android XR
 
-The `AndroidXR_App` scenes are in `Assets/Scenes/LocalVisionAI/`, with the same names and inputs as the table above. The image sent to the AI, the prompt, the answer and the buttons sit in the lower part of the view and follow your head. Buttons are operated with hand tracking. Image analysis in `1-VisionAI-UserPrompt` has been verified on an Android XR Puck. The first launches after installing may be closed for lack of memory while the model loads; on that device, starting the app again worked.
+The `AndroidXR_App` scenes are in `Assets/Scenes/LocalVisionAI/`, with the same names and inputs as the table above. The image sent to the AI, the prompt, the answer and the buttons sit in the lower part of the view and follow your head. Buttons are operated with hand tracking. The first launches after installing may be closed for lack of memory while the model loads. If that happens, start the app again.
 
 ## Why this sample exists
 
